@@ -1,5 +1,29 @@
-import "./App.css";
-import { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import {
+  ThemeProvider,
+  CssBaseline,
+  Container,
+  Grid,
+  Paper,
+  Typography,
+  Stack,
+  Button,
+  Alert,
+  Chip,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Box,
+} from "@mui/material";
+import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
+import ShareIcon from "@mui/icons-material/Share";
+import DownloadIcon from "@mui/icons-material/Download";
+import PrintIcon from "@mui/icons-material/Print";
+import SavingsIcon from "@mui/icons-material/Savings";
+import { createAppTheme } from "./theme";
 import Ingreso from "./components/Ingreso_Datos";
 import TablaAleman from "./components/Tabla_Aleman";
 import TablaFrances from "./components/Tabla_Frances";
@@ -15,13 +39,21 @@ import {
   decodeShareParams,
   buildShareUrl,
 } from "./utils/amortizacion";
+import "./App.css";
+
+const ROLE_BADGES = {
+  frances: { label: "Cuota fija", color: "primary" },
+  aleman: { label: "Menor interés total", color: "secondary" },
+  ingles: { label: "Menor cuota inicial", color: "warning" },
+  flat: { label: "Interés lineal", color: "default" },
+};
 
 function App() {
   const initialShared = useMemo(() => decodeShareParams(), []);
 
-  const [prestamo, setPrestamo] = useState(initialShared?.prestamo || "");
-  const [periodo, setPeriodo] = useState(initialShared?.periodo || "");
-  const [interes, setInteres] = useState(initialShared?.interes || "");
+  const [prestamo, setPrestamo] = useState(initialShared?.prestamo ?? "10000");
+  const [periodo, setPeriodo] = useState(initialShared?.periodo ?? "12");
+  const [interes, setInteres] = useState(initialShared?.interes ?? "1.5");
   const [sistema, setSistema] = useState(initialShared?.sistema || "frances");
   const [moneda, setMoneda] = useState(initialShared?.moneda || "USD");
   const [tipoTasa, setTipoTasa] = useState(initialShared?.tipoTasa || "mensual");
@@ -33,7 +65,7 @@ function App() {
   const [verComparativa, setVerComparativa] = useState(true);
   const [copiado, setCopiado] = useState(false);
 
-  const [theme, setTheme] = useState(() => {
+  const [themeMode, setThemeMode] = useState(() => {
     try {
       return localStorage.getItem("amort-theme") === "dark" ? "dark" : "light";
     } catch {
@@ -42,13 +74,14 @@ function App() {
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
     try {
-      localStorage.setItem("amort-theme", theme);
+      localStorage.setItem("amort-theme", themeMode);
     } catch {
       // Ignore
     }
-  }, [theme]);
+  }, [themeMode]);
+
+  const muiTheme = useMemo(() => createAppTheme(themeMode), [themeMode]);
 
   const calculo = useMemo(
     () =>
@@ -69,7 +102,7 @@ function App() {
 
   const comparativa = useMemo(() => {
     if (!calculo.valido) return [];
-    const list = compararSistemas({
+    return compararSistemas({
       prestamo,
       periodo,
       interes,
@@ -80,29 +113,20 @@ function App() {
       seguroMensual,
       fechaInicio,
     });
-    const minInteres = Math.min(...list.map((i) => i.totalInteres));
-    return list.map((item) => ({
-      ...item,
-      esMasBarato: Math.abs(item.totalInteres - minInteres) < 0.01,
-    }));
   }, [calculo.valido, prestamo, periodo, interes, tipoTasa, abonoExtra, mesesGracia, tipoGracia, seguroMensual, fechaInicio]);
 
   const sistemaActivo = SISTEMAS_INFO.find((s) => s.id === sistema) || SISTEMAS_INFO[0];
 
-  const handleEjemplo = () => {
-    setPrestamo("15000");
-    setInteres(tipoTasa === "anual" ? "18" : "1.5");
-    setPeriodo("18");
-    setAbonoExtra("200");
-    setFechaInicio(new Date().toISOString().slice(0, 10));
-  };
-
-  const handleLimpiar = () => {
-    setPrestamo("");
-    setInteres("");
-    setPeriodo("");
+  const handleRestablecer = () => {
+    setSistema("frances");
+    setPrestamo("10000");
+    setInteres("1.5");
+    setPeriodo("12");
+    setMoneda("USD");
+    setTipoTasa("mensual");
     setAbonoExtra("");
     setMesesGracia("");
+    setTipoGracia("parcial");
     setSeguroMensual("");
     setFechaInicio("");
   };
@@ -146,191 +170,231 @@ function App() {
   };
 
   return (
-    <div className="app-wrapper">
-      <Ingreso
-        sistema={sistema}
-        onSelectSistema={setSistema}
-        prestamo={prestamo}
-        interes={interes}
-        periodo={periodo}
-        moneda={moneda}
-        tipoTasa={tipoTasa}
-        abonoExtra={abonoExtra}
-        mesesGracia={mesesGracia}
-        tipoGracia={tipoGracia}
-        seguroMensual={seguroMensual}
-        fechaInicio={fechaInicio}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
-        onPrestamoChange={setPrestamo}
-        onInteresChange={setInteres}
-        onPeriodoChange={setPeriodo}
-        onMonedaChange={setMoneda}
-        onTipoTasaChange={setTipoTasa}
-        onAbonoExtraChange={setAbonoExtra}
-        onMesesGraciaChange={setMesesGracia}
-        onTipoGraciaChange={setTipoGracia}
-        onSeguroMensualChange={setSeguroMensual}
-        onFechaInicioChange={setFechaInicio}
-        onCargarEjemplo={handleEjemplo}
-        onLimpiar={handleLimpiar}
-      />
+    <ThemeProvider theme={muiTheme}>
+      <CssBaseline />
+      <Container maxWidth="lg" sx={{ py: { xs: 2.5, sm: 4 } }}>
+        <Stack spacing={2.5}>
+          <Ingreso
+            sistema={sistema}
+            onSelectSistema={setSistema}
+            prestamo={prestamo}
+            interes={interes}
+            periodo={periodo}
+            moneda={moneda}
+            tipoTasa={tipoTasa}
+            abonoExtra={abonoExtra}
+            mesesGracia={mesesGracia}
+            tipoGracia={tipoGracia}
+            seguroMensual={seguroMensual}
+            fechaInicio={fechaInicio}
+            themeMode={themeMode}
+            onToggleTheme={() => setThemeMode((m) => (m === "light" ? "dark" : "light"))}
+            onPrestamoChange={setPrestamo}
+            onInteresChange={setInteres}
+            onPeriodoChange={setPeriodo}
+            onMonedaChange={setMoneda}
+            onTipoTasaChange={setTipoTasa}
+            onAbonoExtraChange={setAbonoExtra}
+            onMesesGraciaChange={setMesesGracia}
+            onTipoGraciaChange={setTipoGracia}
+            onSeguroMensualChange={setSeguroMensual}
+            onFechaInicioChange={setFechaInicio}
+            onRestablecer={handleRestablecer}
+          />
 
-      {!calculo.valido ? (
-        <div className="empty-card">
-          <p>
-            Ingresa el <strong>monto del préstamo</strong>, la <strong>tasa de interés</strong> y el{" "}
-            <strong>número de periodos</strong> para ver las gráficas, el ahorro por abonos extra y
-            el cronograma de pagos.
-          </p>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={handleEjemplo}
-          >
-            Probar con ejemplo ($15,000 · 18 meses · abono extra)
-          </button>
-        </div>
-      ) : (
-        <>
-          {/* Banner de ahorro por abonos extra */}
-          {Number(abonoExtra) > 0 && calculo.ahorroIntereses > 0 && (
-            <div className="savings-banner">
-              <div>
-                <strong>Impacto de tu abono extra ({formatMoney(abonoExtra, moneda)}/mes):</strong>{" "}
-                Ahorras <strong>{formatMoney(calculo.ahorroIntereses, moneda)}</strong> en intereses
-                {calculo.mesesAhorrados > 0
-                  ? ` y terminas ${calculo.mesesAhorrados} ${calculo.mesesAhorrados === 1 ? "mes" : "meses"} antes.`
-                  : "."}
-              </div>
-              <span className="savings-badge">
-                {calculo.cuotasReales} cuotas reales
-              </span>
-            </div>
+          {!calculo.valido ? (
+            <Paper sx={{ p: 4, textAlign: "center" }}>
+              <Typography color="text.secondary">
+                Ingresa un monto, tasa de interés y plazo válidos (mayor a 0) para calcular el cronograma.
+              </Typography>
+            </Paper>
+          ) : (
+            <>
+              {Number(abonoExtra) > 0 && calculo.ahorroIntereses > 0 && (
+                <Alert
+                  severity="success"
+                  icon={<SavingsIcon />}
+                  action={
+                    <Chip
+                      label={`${calculo.cuotasReales} cuotas reales`}
+                      color="success"
+                      size="small"
+                    />
+                  }
+                >
+                  <strong>Impacto de tu abono extra ({formatMoney(abonoExtra, moneda)}/mes):</strong>{" "}
+                  Ahorras <strong>{formatMoney(calculo.ahorroIntereses, moneda)}</strong> en intereses
+                  {calculo.mesesAhorrados > 0
+                    ? ` y terminas ${calculo.mesesAhorrados} ${calculo.mesesAhorrados === 1 ? "mes" : "meses"} antes.`
+                    : "."}
+                </Alert>
+              )}
+
+              {/* Tarjetas resumen */}
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={4}>
+                  <Paper sx={{ p: 2.2, textAlign: "center" }}>
+                    <Typography variant="caption" color="text.secondary">
+                      {sistema === "frances" && Number(abonoExtra) === 0 && Number(mesesGracia) === 0
+                        ? "Cuota mensual"
+                        : "Primera → Última cuota"}
+                    </Typography>
+                    <Typography variant="h6" fontWeight={700} sx={{ mt: 0.5 }}>
+                      {sistema === "frances" && Number(abonoExtra) === 0 && Number(mesesGracia) === 0
+                        ? formatMoney(calculo.cuotaInicial, moneda)
+                        : `${formatMoney(calculo.cuotaInicial, moneda)} → ${formatMoney(calculo.cuotaFinal, moneda)}`}
+                    </Typography>
+                  </Paper>
+                </Grid>
+
+                <Grid item xs={12} md={4}>
+                  <Paper sx={{ p: 2.2, textAlign: "center" }}>
+                    <Typography variant="caption" color="text.secondary">
+                      Total de intereses
+                    </Typography>
+                    <Typography variant="h6" fontWeight={700} color="warning.main" sx={{ mt: 0.5 }}>
+                      {formatMoney(calculo.totalInteres, moneda)}
+                    </Typography>
+                  </Paper>
+                </Grid>
+
+                <Grid item xs={12} md={4}>
+                  <Paper sx={{ p: 2.2, textAlign: "center" }}>
+                    <Typography variant="caption" color="text.secondary">
+                      Total a pagar (Capital + Interés)
+                    </Typography>
+                    <Typography variant="h6" fontWeight={700} color="primary.main" sx={{ mt: 0.5 }}>
+                      {formatMoney(calculo.totalPago, moneda)}
+                    </Typography>
+                  </Paper>
+                </Grid>
+              </Grid>
+
+              <GraficasAmortizacion calculo={calculo} moneda={moneda} />
+
+              {/* Barra de acciones */}
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                alignItems={{ xs: "flex-start", sm: "center" }}
+                justifyContent="space-between"
+                spacing={1.5}
+                className="no-print"
+              >
+                <Typography variant="body2" color="text.secondary">
+                  Tasa periódica aplicada: <strong>{calculo.tasaPeriodicaPct.toFixed(2)}%</strong>{" "}
+                  ({tipoTasa === "anual" ? "anual ÷ 12" : "mensual"})
+                </Typography>
+
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  <Button
+                    size="small"
+                    variant={verComparativa ? "contained" : "outlined"}
+                    startIcon={<CompareArrowsIcon />}
+                    onClick={() => setVerComparativa((v) => !v)}
+                  >
+                    {verComparativa ? "Ocultar comparativa" : "Comparar sistemas"}
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<ShareIcon />}
+                    onClick={handleCopiarEnlace}
+                  >
+                    {copiado ? "¡Enlace copiado!" : "Compartir"}
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<DownloadIcon />}
+                    onClick={() =>
+                      exportarCsv({
+                        rows: calculo.rows,
+                        sistemaLabel: sistemaActivo.label,
+                        totalPago: calculo.totalPago,
+                        totalInteres: calculo.totalInteres,
+                        totalAmortiza: calculo.totalAmortiza,
+                        totalSeguros: calculo.totalSeguros,
+                      })
+                    }
+                  >
+                    CSV
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<PrintIcon />}
+                    onClick={() => window.print()}
+                  >
+                    PDF
+                  </Button>
+                </Stack>
+              </Stack>
+
+              {verComparativa && (
+                <TableContainer component={Paper}>
+                  <Box sx={{ px: 2.5, pt: 2, pb: 1 }}>
+                    <Typography variant="subtitle1" fontWeight={700}>
+                      ¿Qué sistema te conviene? (Clic en una fila para cambiar)
+                    </Typography>
+                  </Box>
+                  <Table size="small">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell><b>Sistema</b></TableCell>
+                        <TableCell align="right"><b>1.ª Cuota</b></TableCell>
+                        <TableCell align="right"><b>Última Cuota</b></TableCell>
+                        <TableCell align="right"><b>Total Intereses</b></TableCell>
+                        <TableCell align="right"><b>Total a Pagar</b></TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {comparativa.map((item) => {
+                        const badge = ROLE_BADGES[item.id];
+                        const selected = item.id === sistema;
+                        return (
+                          <TableRow
+                            key={item.id}
+                            hover
+                            selected={selected}
+                            onClick={() => setSistema(item.id)}
+                            sx={{ cursor: "pointer" }}
+                          >
+                            <TableCell>
+                              <Stack direction="row" spacing={1} alignItems="center">
+                                <Typography variant="body2" fontWeight={700}>
+                                  {item.label}
+                                </Typography>
+                                {badge && (
+                                  <Chip
+                                    label={badge.label}
+                                    size="small"
+                                    color={badge.color}
+                                    variant={selected ? "filled" : "outlined"}
+                                    sx={{ height: 22, fontSize: "0.72rem" }}
+                                  />
+                                )}
+                              </Stack>
+                            </TableCell>
+                            <TableCell align="right">{formatMoney(item.cuotaInicial, moneda)}</TableCell>
+                            <TableCell align="right">{formatMoney(item.cuotaFinal, moneda)}</TableCell>
+                            <TableCell align="right">{formatMoney(item.totalInteres, moneda)}</TableCell>
+                            <TableCell align="right">
+                              <strong>{formatMoney(item.totalPago, moneda)}</strong>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              )}
+
+              {renderTabla()}
+            </>
           )}
-
-          {/* Resumen KPI arriba */}
-          <div className="resumen-grid">
-            <div className="resumen-card">
-              <span className="resumen-label">
-                {sistema === "frances" && Number(abonoExtra) === 0 && Number(mesesGracia) === 0
-                  ? "Cuota mensual"
-                  : "Primera → Última cuota"}
-              </span>
-              <strong className="resumen-val">
-                {sistema === "frances" && Number(abonoExtra) === 0 && Number(mesesGracia) === 0
-                  ? formatMoney(calculo.cuotaInicial, moneda)
-                  : `${formatMoney(calculo.cuotaInicial, moneda)} → ${formatMoney(calculo.cuotaFinal, moneda)}`}
-              </strong>
-            </div>
-            <div className="resumen-card">
-              <span className="resumen-label">Total de intereses</span>
-              <strong className="resumen-val">
-                {formatMoney(calculo.totalInteres, moneda)}
-              </strong>
-            </div>
-            <div className="resumen-card">
-              <span className="resumen-label">Total a pagar</span>
-              <strong className="resumen-val">
-                {formatMoney(calculo.totalPago, moneda)}
-              </strong>
-            </div>
-          </div>
-
-          {/* Gráficas interactivas */}
-          <GraficasAmortizacion calculo={calculo} moneda={moneda} />
-
-          {/* Barra de acciones */}
-          <div className="tabla-toolbar no-print">
-            <span className="tasa-nota">
-              Tasa periódica: <strong>{calculo.tasaPeriodicaPct.toFixed(2)}%</strong>{" "}
-              ({tipoTasa === "anual" ? "anual ÷ 12" : "mensual"})
-            </span>
-            <div className="toolbar-btns">
-              <button
-                type="button"
-                className={`btn btn-sm ${verComparativa ? "btn-primary" : "btn-outline-primary"}`}
-                onClick={() => setVerComparativa((v) => !v)}
-              >
-                {verComparativa ? "Ocultar comparativa" : "Comparar los 4 sistemas"}
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-secondary"
-                onClick={handleCopiarEnlace}
-              >
-                {copiado ? "✓ Enlace copiado" : "Compartir enlace"}
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-secondary"
-                onClick={() =>
-                  exportarCsv({
-                    rows: calculo.rows,
-                    sistemaLabel: sistemaActivo.label,
-                    totalPago: calculo.totalPago,
-                    totalInteres: calculo.totalInteres,
-                    totalAmortiza: calculo.totalAmortiza,
-                    totalSeguros: calculo.totalSeguros,
-                  })
-                }
-              >
-                Exportar CSV
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-secondary"
-                onClick={() => window.print()}
-              >
-                Imprimir / PDF
-              </button>
-            </div>
-          </div>
-
-          {verComparativa && (
-            <div className="comparativa-card">
-              <h4>Comparativa directa entre los 4 sistemas (clic para cambiar)</h4>
-              <div className="table-responsive">
-                <table className="table table-sm table-bordered mb-0 comparativa-table">
-                  <thead>
-                    <tr>
-                      <th>Sistema</th>
-                      <th>1.ª Cuota</th>
-                      <th>Última Cuota</th>
-                      <th>Total Intereses</th>
-                      <th>Total a Pagar</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {comparativa.map((item) => (
-                      <tr
-                        key={item.id}
-                        className={item.id === sistema ? "comp-row-active" : ""}
-                        style={{ cursor: "pointer" }}
-                        onClick={() => setSistema(item.id)}
-                      >
-                        <td>
-                          <strong>{item.label}</strong>
-                          {item.esMasBarato && (
-                            <span className="cheapest-badge">Menor interés</span>
-                          )}
-                        </td>
-                        <td>{formatMoney(item.cuotaInicial, moneda)}</td>
-                        <td>{formatMoney(item.cuotaFinal, moneda)}</td>
-                        <td>{formatMoney(item.totalInteres, moneda)}</td>
-                        <td><strong>{formatMoney(item.totalPago, moneda)}</strong></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          <div className="Tabla">{renderTabla()}</div>
-        </>
-      )}
-    </div>
+        </Stack>
+      </Container>
+    </ThemeProvider>
   );
 }
 
