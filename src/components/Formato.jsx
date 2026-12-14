@@ -1,11 +1,8 @@
 import React, { forwardRef } from "react";
-import NumberFormat  from 'react-number-format';
+import NumberFormat from "react-number-format";
 
-export const FormatCurrency = forwardRef(function FormatCurrency(
-  props,
-  ref
-) {
-  const { onChange, ...other } = props;
+export const FormatCurrency = forwardRef(function FormatCurrency(props, ref) {
+  const { onChange, prefix = "$", ...other } = props;
 
   return (
     <NumberFormat
@@ -23,15 +20,12 @@ export const FormatCurrency = forwardRef(function FormatCurrency(
       isNumericString
       allowNegative={false}
       decimalScale={2}
-      prefix="$"
+      prefix={prefix}
     />
   );
 });
 
-export const FormatPeriods = forwardRef(function FormatPeriods(
-  props,
-  ref
-) {
+export const FormatPeriods = forwardRef(function FormatPeriods(props, ref) {
   const { onChange, ...other } = props;
 
   return (
@@ -49,14 +43,12 @@ export const FormatPeriods = forwardRef(function FormatPeriods(
       thousandSeparator
       isNumericString
       allowNegative={false}
+      decimalScale={0}
     />
   );
 });
 
-export const FormatPercentage = forwardRef(function FormatPercentage(
-  props,
-  ref
-) {
+export const FormatPercentage = forwardRef(function FormatPercentage(props, ref) {
   const { onChange, ...other } = props;
 
   return (
@@ -74,6 +66,7 @@ export const FormatPercentage = forwardRef(function FormatPercentage(
       thousandSeparator
       isNumericString
       allowNegative={false}
+      decimalScale={4}
       suffix="%"
     />
   );

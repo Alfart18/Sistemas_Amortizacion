@@ -1,6 +1,7 @@
 {
   "name": "amortizacion",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "homepage": "https://alfart18.github.io/Sistemas_Amortizacion",
   "private": true,
   "dependencies": {
     "@emotion/react": "^11.10.4",

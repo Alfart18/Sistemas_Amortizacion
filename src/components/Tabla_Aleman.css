@@ -1,9 +1,1 @@
-th {
-    background-color: #9fe40a;
-}
-
-thead tr th {
-    color: white !important;
-    font-size: 1.02rem !important;
-    font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif !important;
-}
+/* Estilos unificados de tabla definidos en App.css */

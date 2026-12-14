@@ -1,70 +1,36 @@
-# Getting Started with Create React App
+# Sistemas de Amortización de Préstamos
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Simulador financiero en React para calcular y comparar cronogramas de pagos bajo los cuatro sistemas de amortización más utilizados.
 
-## Available Scripts
+🌐 **Demo en vivo (GitHub Pages):** https://alfart18.github.io/Sistemas_Amortizacion/
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## Sistemas incluidos
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+| Sistema | Cómo funciona |
+| :--- | :--- |
+| **Sistema Francés** | Cuota constante durante todo el plazo; los intereses decrecen y la amortización de capital crece en cada periodo. |
+| **Sistema Alemán** | Amortización de capital constante (`P / n`); los intereses y la cuota disminuyen en cada periodo. |
+| **Sistema Inglés (Americano)** | Se pagan únicamente intereses en cada periodo y el capital completo se devuelve en la última cuota. |
+| **Sistema Flat** | Amortización constante más un interés fijo calculado siempre sobre el capital original. |
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Características
 
-### `npm test`
+- Selector de moneda (**USD**, **PEN**, **EUR**, **MXN**, **COP**) y tipo de tasa (**Mensual** o **Anual ÷ 12**).
+- Tarjetas de resumen inmediato: **Cuota**, **Total de intereses** y **Total a pagar**.
+- **Comparativa directa entre los 4 sistemas** con los mismos parámetros.
+- Botón de ejemplo rápido, exportación a **CSV (Excel)** e impresión limpia a **PDF**.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Desarrollo local
 
-### `npm run build`
+```bash
+npm install
+npm start
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Para generar la compilación de producción:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```bash
+npm run build
+```

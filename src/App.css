@@ -1,3 +1,158 @@
-.Tabla{
-    margin-top: -18px;
+.app-wrapper {
+  width: 92%;
+  max-width: 1000px;
+  margin: 26px auto 52px;
+}
+
+.empty-card {
+  margin-top: 18px;
+  background: #ffffff;
+  border: 1px solid #dbe2ee;
+  border-radius: 8px;
+  padding: 28px 20px;
+  text-align: center;
+  color: #475569;
+  box-shadow: 0 2px 8px rgba(18, 32, 62, 0.05);
+}
+
+.empty-card p {
+  margin-bottom: 14px;
+}
+
+.resumen-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.resumen-card {
+  background: #ffffff;
+  border: 1px solid #dbe2ee;
+  border-radius: 8px;
+  padding: 15px 18px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(18, 32, 62, 0.05);
+}
+
+.resumen-label {
+  display: block;
+  font-size: 0.82rem;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.resumen-val {
+  font-size: 1.15rem;
+  color: #12203E;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla-toolbar {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tasa-nota {
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.toolbar-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.comparativa-card {
+  margin-top: 14px;
+  background: #ffffff;
+  border: 1px solid #dbe2ee;
+  border-radius: 8px;
+  padding: 16px 18px;
+  box-shadow: 0 2px 8px rgba(18, 32, 62, 0.05);
+}
+
+.comparativa-card h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #12203E;
+  margin-bottom: 12px;
+}
+
+.comparativa-table th {
+  background-color: #12203E !important;
+  color: #ffffff !important;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.comparativa-table td {
+  text-align: center;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.Tabla {
+  margin-top: 14px;
+}
+
+.Tabla .MuiPaper-root {
+  border-radius: 8px;
+  border: 1px solid #dbe2ee;
+  box-shadow: 0 2px 10px rgba(18, 32, 62, 0.06);
+  overflow-x: auto;
+}
+
+.Tabla thead tr th {
+  background-color: #12203E !important;
+  color: #ffffff !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+  padding: 13px 16px;
+}
+
+.Tabla tbody tr td {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+  color: #1e293b;
+  padding: 11px 16px;
+}
+
+.Tabla tbody tr:nth-of-type(even) {
+  background-color: #f8fafc;
+}
+
+.Tabla tbody tr:hover {
+  background-color: #eef3fa;
+}
+
+.tabla-total-row td {
+  background-color: #eef3fa !important;
+  border-top: 2px solid #cbd5e1;
+}
+
+@media (max-width: 720px) {
+  .resumen-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .app-wrapper {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
 }

@@ -7,41 +7,20 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
+import { calcularAmortizacion, formatMoney } from "../utils/amortizacion";
 
-function TablaAleman({ prestamo, periodo, interes }) {
-  let amortizacionConstante = "";
-  amortizacionConstante = (prestamo / periodo);
-  let pago = "";
-  if (prestamo && periodo && interes !== "") {
-    pago = amortizacionConstante + prestamo * (interes / 100);
-  }
-  
-  let rows = [{ period: 0, pago: 0, interest: 0, amortiza: 0, saldo: prestamo }];
-  if (prestamo && periodo && interes !== "") {
-    for (let period = 1; period <= periodo; period++) {
-      rows.push({
-        period: period,
-        pago: ((prestamo * (1 + interes / 100) ** (period - 1) -
-        (pago * ((1 + interes / 100) ** (period - 1) - 1)) / (interes / 100)) *
-        interes) /
-        100 + amortizacionConstante,
-        interest: 
-        ((prestamo * (1 + interes / 100) ** (period - 1) - (pago * ((1 + interes / 100) ** (period - 1) - 1)) / (interes / 100)) * interes) /100,
-        amortiza: amortizacionConstante,
-        saldo:
-        (prestamo * (1 + interes / 100) ** period - (pago * ((1 + interes / 100) ** period - 1))/ (interes / 100)),
-      });
-    }
-  }
-
-  let formatter = new Intl.NumberFormat('en', {
-    style: 'currency',
-    currency: 'USD'
+function TablaAleman({ prestamo, periodo, interes, moneda = "USD", tipoTasa = "mensual" }) {
+  const { valido, rows, totalPago, totalInteres, totalAmortiza } = calcularAmortizacion({
+    sistema: "aleman",
+    prestamo,
+    periodo,
+    interes,
+    tipoTasa,
   });
 
   return (
     <TableContainer component={Paper}>
-      <Table sx={{ minWidth: 650 }} aria-label="simple table">
+      <Table sx={{ minWidth: 650 }} aria-label="Tabla Sistema Alemán">
         <TableHead>
           <TableRow>
             <TableCell align="center"><b>Periodo</b></TableCell>
@@ -53,17 +32,23 @@ function TablaAleman({ prestamo, periodo, interes }) {
         </TableHead>
         <TableBody>
           {rows.map((row) => (
-            <TableRow
-              key={row.period}
-              sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-            >
+            <TableRow key={row.period}>
               <TableCell align="center">{row.period}</TableCell>
-              <TableCell align="center">{formatter.format(row.pago)}</TableCell>
-              <TableCell align="center">{formatter.format(row.interest)}</TableCell>
-              <TableCell align="center">{formatter.format(row.amortiza)}</TableCell>
-              <TableCell align="center">{formatter.format(row.saldo)}</TableCell>
+              <TableCell align="center">{formatMoney(row.pago, moneda)}</TableCell>
+              <TableCell align="center">{formatMoney(row.interest, moneda)}</TableCell>
+              <TableCell align="center">{formatMoney(row.amortiza, moneda)}</TableCell>
+              <TableCell align="center">{formatMoney(row.saldo, moneda)}</TableCell>
             </TableRow>
           ))}
+          {valido && (
+            <TableRow className="tabla-total-row">
+              <TableCell align="center"><b>TOTAL</b></TableCell>
+              <TableCell align="center"><b>{formatMoney(totalPago, moneda)}</b></TableCell>
+              <TableCell align="center"><b>{formatMoney(totalInteres, moneda)}</b></TableCell>
+              <TableCell align="center"><b>{formatMoney(totalAmortiza, moneda)}</b></TableCell>
+              <TableCell align="center"><b>{formatMoney(0, moneda)}</b></TableCell>
+            </TableRow>
+          )}
         </TableBody>
       </Table>
     </TableContainer>
