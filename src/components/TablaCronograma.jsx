@@ -6,7 +6,6 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
   Chip,
   Box,
   Tooltip,
@@ -21,7 +20,7 @@ export default function TablaCronograma({ calculo, moneda = "USD", ariaLabel = "
   const hasSeguro = (totalSeguros || 0) > 0;
 
   return (
-    <TableContainer component={Paper} sx={{ overflowX: "auto" }}>
+    <TableContainer sx={{ overflowX: "auto" }}>
       <Table size="small" sx={{ minWidth: 680 }} aria-label={ariaLabel}>
         <TableHead>
           <TableRow
